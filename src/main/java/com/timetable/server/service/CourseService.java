@@ -1,0 +1,93 @@
+package com.timetable.server.service;
+
+import com.timetable.server.dto.CourseCreateRequestDto;
+import com.timetable.server.dto.CourseResponseDto;
+import com.timetable.server.entity.Course;
+import com.timetable.server.entity.CourseTime;
+import com.timetable.server.entity.Grade;
+import com.timetable.server.entity.SemesterGradeSummary;
+import com.timetable.server.repository.CourseRepository;
+import com.timetable.server.repository.SemesterGradeSummaryRepository;
+import org.springframework.transaction.annotation.Transactional;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+@Service
+@RequiredArgsConstructor
+public class CourseService {
+    private final CourseRepository courseRepository;
+    private final SemesterGradeSummaryRepository semesterGradeSummaryRepository;
+
+    @Transactional
+    public Long createCourse(CourseCreateRequestDto dto){
+        Course course = new Course(dto);
+        Course saveCourse = courseRepository.save(course);
+
+        calculateAndSaveSemesterSummary(saveCourse.getSemester());
+
+        return saveCourse.getId();
+    }
+    @Transactional(readOnly = true)
+    public List<CourseResponseDto> getCourseBySemester(String semester){
+        List<Course> courses = courseRepository.findBySemesterAndIsDeletedFalse(semester);
+
+        return courses.stream()
+                .map(CourseResponseDto::new)
+                .collect(Collectors.toList());
+    }
+    @Transactional
+    public void deleteCourse(Long id){
+        // 1. 안전하게 꺼내기 (만약 DB에 없는 ID면 예외를 튕겨냄)
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않거나 이미 삭제된 과목이야!"));
+
+        // 2. 소프트 딜리트 처리 (이 한 줄로 나중에 UPDATE 쿼리가 자동 실행됨)
+        course.setIsDeleted(true);
+
+        // 3. 🚨 잊지 말자! 이 과목이 지워졌으니 해당 학기의 평균을 다시 계산해야 해!
+         calculateAndSaveSemesterSummary(course.getSemester());
+    }
+    @Transactional
+    public void updateGrade(Long courseId,String letterGrade){
+        Grade grade = Grade.fromLetter(letterGrade);
+        Course course = courseRepository.findById(courseId)
+                .orElseThrow(()->new IllegalArgumentException("존재하지 않거나 이미 삭제된 과목입니다."));
+        if (course.getIsDeleted()) {
+            throw new IllegalArgumentException("이미 삭제된 과목에는 성적을 입력할 수 없습니다.");
+        }
+        course.setGrade(grade);
+        calculateAndSaveSemesterSummary(course.getSemester());
+    }
+    private void calculateAndSaveSemesterSummary(String semester){
+        List<Course> courses = courseRepository.findBySemesterAndIsDeletedFalse(semester);
+
+        double totalScore = 0.0;
+        int gpaCredits = 0;
+        int totalEarnedCredits = 0;
+
+        for(Course c : courses){
+            Grade grade = c.getGrade();
+            if (grade == null || grade == Grade.NON_PASS) continue;
+
+            totalEarnedCredits += c.getCredit();
+            if(grade.isCountedInGpa()){
+                gpaCredits += c.getCredit();
+                totalScore += (grade.getScore() * c.getCredit());
+            }
+        }
+
+        double semesterGpa = (gpaCredits == 0) ? 0.0 : (totalScore/gpaCredits);
+        semesterGpa = Math.round(semesterGpa * 100.0)/100.0;
+
+        SemesterGradeSummary summary = semesterGradeSummaryRepository.findBySemester(semester)
+                .orElse(new SemesterGradeSummary(semester));
+        summary.setTotalGpa(semesterGpa);
+        summary.setTotalEarnedCredits(totalEarnedCredits);
+
+        semesterGradeSummaryRepository.save(summary);
+    }
+}
