@@ -31,8 +31,7 @@ public class Course {
     @Column(length = 50)
     private String room;
 
-    @Column(nullable = false)
-    private int credit;
+    private Integer credit;
 
     @Column(nullable = false)
     private Boolean isMajor = false;
@@ -54,8 +53,6 @@ public class Course {
         this.title = dto.getTitle();
         this.professor = dto.getProfessor();
         this.room = dto.getRoom();
-        this.credit = dto.getCredit();
-        this.isMajor = dto.getIsMajor();
         this.isOnline = dto.getIsOnline();
         if(dto.getTimes() != null){
             for(CourseCreateRequestDto.TimeDto timeDto : dto.getTimes()){

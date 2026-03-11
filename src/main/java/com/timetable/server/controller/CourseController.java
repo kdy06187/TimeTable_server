@@ -3,8 +3,10 @@ package com.timetable.server.controller;
 import com.timetable.server.dto.CourseCreateRequestDto;
 import com.timetable.server.dto.CourseGradeUpdateRequestDto;
 import com.timetable.server.dto.CourseResponseDto;
+import com.timetable.server.entity.Course;
 import com.timetable.server.service.CourseService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,10 +19,18 @@ public class CourseController {
     private final CourseService courseService;
 
     @PostMapping
-    public ResponseEntity<String> createCourse(@RequestBody CourseCreateRequestDto requestDto){
-        Long savedCourseId = courseService.createCourse(requestDto);
+    public ResponseEntity<CourseResponseDto> createCourse(@RequestBody CourseCreateRequestDto requestDto){
+        Course savedCourse = courseService.createCourse(requestDto);
+        CourseResponseDto responseDto = new CourseResponseDto(savedCourse);
 
-        return ResponseEntity.ok("✅ 과목 생성 완료! DB 저장 ID: "+savedCourseId);
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
+    }
+    @PatchMapping("/{id}")
+    public ResponseEntity<CourseResponseDto> updateCourse(@PathVariable Long id,@RequestBody CourseCreateRequestDto requestDto){
+        Course updatedCourse = courseService.updateCourse(id,requestDto);
+        CourseResponseDto responseDto = new CourseResponseDto(updatedCourse);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
     @GetMapping("/{semester}")
     public ResponseEntity<List<CourseResponseDto>> getCourses(@PathVariable String semester){

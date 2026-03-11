@@ -30,4 +30,9 @@ public class CourseTime {
     @Column(nullable = false)
     private Integer timeEnd;
 
+    public CourseTime(Integer dayOfWeek, Integer timeStart, Integer timeEnd) {
+        this.dayOfWeek = dayOfWeek;
+        this.timeStart = timeStart;
+        this.timeEnd = timeEnd;
+    }
 }

@@ -1,6 +1,7 @@
 package com.timetable.server.service;
 
 import com.timetable.server.dto.CourseCreateRequestDto;
+import com.timetable.server.dto.CourseCreateRequestDto.TimeDto;
 import com.timetable.server.dto.CourseResponseDto;
 import com.timetable.server.entity.Course;
 import com.timetable.server.entity.CourseTime;
@@ -23,13 +24,32 @@ public class CourseService {
     private final SemesterGradeSummaryRepository semesterGradeSummaryRepository;
 
     @Transactional
-    public Long createCourse(CourseCreateRequestDto dto){
+    public Course createCourse(CourseCreateRequestDto dto){
         Course course = new Course(dto);
         Course saveCourse = courseRepository.save(course);
 
         calculateAndSaveSemesterSummary(saveCourse.getSemester());
 
-        return saveCourse.getId();
+        return saveCourse;
+    }
+    @Transactional
+    public Course updateCourse(Long id, CourseCreateRequestDto dto){
+        Course course = courseRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("해당 과목을 찾을 수 없습니다."));
+        if(dto.getTitle() != null) course.setTitle(dto.getTitle());
+        if(dto.getRoom() != null) course.setRoom(dto.getRoom());
+        if(dto.getProfessor() != null) course.setProfessor(dto.getProfessor());
+        if(dto.getIsOnline() != null)  course.setIsOnline(dto.getIsOnline());
+        if(dto.getTimes() != null){
+            course.getCourseTimes().clear();
+            for(TimeDto timedto : dto.getTimes()){
+                CourseTime newTime = new CourseTime(timedto.getDayOfWeek(),timedto.getTimeStart(),timedto.getTimeEnd());
+                newTime.setCourse(course);
+                course.getCourseTimes().add(newTime);
+            }
+        }
+        return course;
+
     }
     @Transactional(readOnly = true)
     public List<CourseResponseDto> getCourseBySemester(String semester){

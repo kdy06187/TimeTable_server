@@ -11,8 +11,6 @@ public class CourseCreateRequestDto {
     private String title;
     private String professor;
     private String room;
-    private Integer credit;
-    private Boolean isMajor;
     private Boolean isOnline;
 
     private List<TimeDto> times;
