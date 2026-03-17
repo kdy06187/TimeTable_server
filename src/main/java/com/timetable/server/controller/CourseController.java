@@ -32,6 +32,11 @@ public class CourseController {
 
         return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
     }
+    @GetMapping
+    public ResponseEntity<List<CourseResponseDto>> getAllCourses(){
+        List<CourseResponseDto> response = courseService.getAllCourses();
+        return ResponseEntity.ok(response);
+    }
     @GetMapping("/{semester}")
     public ResponseEntity<List<CourseResponseDto>> getCourses(@PathVariable String semester){
         List<CourseResponseDto> response = courseService.getCourseBySemester(semester);

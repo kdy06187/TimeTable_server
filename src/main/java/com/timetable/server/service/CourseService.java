@@ -59,6 +59,14 @@ public class CourseService {
                 .map(CourseResponseDto::new)
                 .collect(Collectors.toList());
     }
+    @Transactional(readOnly = true)
+    public List<CourseResponseDto> getAllCourses(){
+        List<Course> courses = courseRepository.findAll();
+
+        return courses.stream()
+                .map(CourseResponseDto::new)
+                .collect(Collectors.toList());
+    }
     @Transactional
     public void deleteCourse(Long id){
         // 1. 안전하게 꺼내기 (만약 DB에 없는 ID면 예외를 튕겨냄)

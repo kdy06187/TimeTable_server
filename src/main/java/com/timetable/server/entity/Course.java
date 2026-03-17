@@ -31,7 +31,7 @@ public class Course {
     @Column(length = 50)
     private String room;
 
-    private Integer credit;
+    private Integer credit = 3;
 
     @Column(nullable = false)
     private Boolean isMajor = false;
@@ -40,7 +40,7 @@ public class Course {
     private  Boolean isOnline = false;
 
     @Enumerated(EnumType.STRING)
-    private Grade grade;
+    private Grade grade = Grade.A_PLUS;
 
     @Column(nullable = false)
     private Boolean isDeleted = false;
