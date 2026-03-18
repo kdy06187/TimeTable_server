@@ -52,7 +52,7 @@ public class CourseController {
     public ResponseEntity<String> updateCourseGrade(
             @PathVariable Long id,
             @RequestBody CourseGradeUpdateRequestDto requestDto){
-        courseService.updateGrade(id,requestDto.getLetterGrade());
+        courseService.updateGrade(id,requestDto);
         return ResponseEntity.ok("성적 갱신 완료");
     }
 }

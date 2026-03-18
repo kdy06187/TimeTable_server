@@ -2,6 +2,7 @@ package com.timetable.server.service;
 
 import com.timetable.server.dto.CourseCreateRequestDto;
 import com.timetable.server.dto.CourseCreateRequestDto.TimeDto;
+import com.timetable.server.dto.CourseGradeUpdateRequestDto;
 import com.timetable.server.dto.CourseResponseDto;
 import com.timetable.server.entity.Course;
 import com.timetable.server.entity.CourseTime;
@@ -80,14 +81,21 @@ public class CourseService {
          calculateAndSaveSemesterSummary(course.getSemester());
     }
     @Transactional
-    public void updateGrade(Long courseId,String letterGrade){
-        Grade grade = Grade.fromLetter(letterGrade);
+    public void updateGrade(Long courseId, CourseGradeUpdateRequestDto requestDto){
+        //String으로 전송받은 성적 값을 열거형 Grade로 변환
+        Grade grade = Grade.fromLetter(requestDto.getLetterGrade());
+        //DB에서 id를 통해 해당 Course 불러오기
         Course course = courseRepository.findById(courseId)
                 .orElseThrow(()->new IllegalArgumentException("존재하지 않거나 이미 삭제된 과목입니다."));
+        // 삭제된 과목인지 확인
         if (course.getIsDeleted()) {
             throw new IllegalArgumentException("이미 삭제된 과목에는 성적을 입력할 수 없습니다.");
         }
+        //불러온 Course에 성적관련 값 업데이트
         course.setGrade(grade);
+        course.setCredit(requestDto.getCredit());
+        course.setIsMajor(requestDto.getIsMajor());
+        // 평균 성적 업데이트
         calculateAndSaveSemesterSummary(course.getSemester());
     }
     private void calculateAndSaveSemesterSummary(String semester){
