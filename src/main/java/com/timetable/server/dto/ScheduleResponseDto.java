@@ -1,10 +1,12 @@
 package com.timetable.server.dto;
 
 import com.timetable.server.entity.Schedule;
+import lombok.Getter;
 
 import java.time.LocalDateTime;
-
+@Getter
 public class ScheduleResponseDto {
+    private Long id;
     private String title;
     private String memo;
 

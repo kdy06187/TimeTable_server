@@ -1,5 +1,6 @@
 package com.timetable.server.entity;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.timetable.server.dto.ScheduleCreateRequestDto;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -21,8 +22,10 @@ public class Schedule {
     private String memo;
 
     @Column(nullable = false)
+
     private LocalDateTime startTime;
     @Column(nullable = false)
+
     private LocalDateTime endTime;
 
     public Schedule(String title, String memo, LocalDateTime startTime, LocalDateTime endTime) {
@@ -37,4 +40,5 @@ public class Schedule {
         this.startTime = dto.getStartTime();
         this.endTime = dto.getEndTime();
     }
+
 }
