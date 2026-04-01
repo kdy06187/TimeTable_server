@@ -15,6 +15,7 @@ public class ScheduleResponseDto {
     private LocalDateTime endTime;
 
     public ScheduleResponseDto(Schedule schedule){
+        this.id = schedule.getId();
         this.title = schedule.getTitle();;
         this.memo = schedule.getMemo();
         this.startTime = schedule.getStartTime();
