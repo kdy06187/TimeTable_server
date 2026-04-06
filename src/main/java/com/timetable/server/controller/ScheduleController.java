@@ -31,4 +31,12 @@ public class ScheduleController {
         List<ScheduleResponseDto> response = service.getAllSchedules();
         return ResponseEntity.ok(response);
     }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<String> updateSchedule(@PathVariable Long id, @RequestBody ScheduleCreateRequestDto dto){
+        Schedule schedule = service.updateSchedule(id,dto);
+
+        return ResponseEntity.ok("일정 갱신 완료");
+    }
+
 }

@@ -34,7 +34,7 @@ public class Schedule {
         this.startTime = startTime;
         this.endTime = endTime;
     }
-    public Schedule(ScheduleCreateRequestDto dto){
+    public void setSchedule(ScheduleCreateRequestDto dto){
         this.title = dto.getTitle();
         this.memo = dto.getMemo();
         this.startTime = dto.getStartTime();

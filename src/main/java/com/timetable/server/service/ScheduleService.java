@@ -34,4 +34,14 @@ public class ScheduleService {
                 .map(ScheduleResponseDto::new)
                 .collect(Collectors.toList());
     }
+
+    @Transactional
+    public Schedule updateSchedule(Long id, ScheduleCreateRequestDto dto){
+        // id로 기존 Schedule 가져오기
+        Schedule schedule = repository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 과목입니다."));
+        // dto의 값을 Entity에 저장
+        schedule.setSchedule(dto);
+        return schedule;
+    }
 }
