@@ -39,4 +39,10 @@ public class ScheduleController {
         return ResponseEntity.ok("일정 갱신 완료");
     }
 
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> deleteSchedule(@PathVariable Long id){
+        service.deleteSchedule(id);
+        return ResponseEntity.ok("일정 삭제 완료");
+    }
+
 }

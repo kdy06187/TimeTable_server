@@ -44,4 +44,9 @@ public class ScheduleService {
         schedule.setSchedule(dto);
         return schedule;
     }
+
+    @Transactional
+    public void deleteSchedule(Long id){
+        repository.deleteById(id);
+    }
 }
