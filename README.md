@@ -1,67 +1,59 @@
 # TimeTable App
 ## 프로젝트 개요
-- 한 줄 소개: LearningX처럼 대학교 수업 시간표와 성적 계산,그리고 캘린터를 통해 일정을 관리할 수 있는 프로그램
-
-- 개발 인원: 1인 풀스택 개발 (DB, Backend, Frontend 전체 설계 및 구현)
-## 기술 스택
-- Frontend (Android): Java, Android SDK (API 36), RecyclerView, DiffUtil
-
-- Network / 통신: Retrofit2 (REST API), Gson
-
-- Backend (Server): Spring Boot, Spring Web, Spring Data JPA
-
-- Database: MySQL, Hibernate
-
-## 핵심 기술 및 아키텍처 (Key Features & Architecture)
-
-1. 하이브리드 네트워크 통신 설계 (REST API + WebSocket)
-
-    - ```초기 로딩 최적화 (REST API)```: 앱 실행 시, 수많은 과거 데이터는 HTTP GET 요청을 통해 한 번에 대량으로 로드하여 네트워크 비용을 최소화함. (비동기 콜백 enqueue 활용으로 메인 UI 스레드 멈춤 방지)
-
-2. 스마트 UI 렌더링 (DiffUtil 도입)
-
-    - 데이터가 추가될 때마다 전체 리스트를 다시 그리는 notifyDataSetChanged()의 성능 저하 문제를 해결하기 위해 ```DiffUtil```과 ```ListAdapter```를 도입.
-
-    - 메모리 상의 이전 리스트와 서버에서 새로 받은 리스트를 비교하여, *정확히 변경된 아이템에만 부드러운 삽입 애니메이션을 적용*해 사용자 경험(UX) 극대화.
-
-3. 백엔드 세션 관리 및 브로드캐스팅
-
-    - 클라이언트로부터 수신된 JSON 데이터를 JPA 엔티티로 변환하여 MySQL에 영속화한 후, 다시 JSON으로 직렬화하여 클라이언트에게 뿌려주는 데이터 파이프라인 구축.
-
-# API
-
-|Method | URI | 설명 |
-| :--- | :--- | :--- |
-|POST | `/api/courses` | 과목 등록 |
-|GET|`/api/courses`| 과목 정보 조회|
-
-|상태 코드 (HTTP Status) | 설명 | JSON 예시 |
-| :--- | :--- | :--- |
-|200 OK|등록 성공|{ "credit": 3, "grade": NULL, "isMajor": 1, "isOnline" : 0","professor": "김교수", "semester" : "2026-1", "title" : "소프트웨어 공학"  }|
-|409 Conflict|	예매 실패 (이미 팔린 좌석)|	{ "success": false, "message": "이미 예매된 좌석입니다.", "data": null }|
-|400 Bad Request|	예매 실패 (유저/좌석 없음)|	{ "success": false, "message": "존재하지 않는 좌석입니다.", "data": null }|
-|500 Internal Error|서버 내부 오류|{ "success": false, "message": "서버 내부 오류: ...", "data": null }|
 
 
-# DB ERD
+대학교 시간표 및 개인 일정 관리를 지원하는 RESTful API 기반 백엔드 서버. Spring Boot와 JPA를 활용하여 데이터 무결성을 유지하며, 무거운 연산(성적 계산 등)은 프론트엔드로 위임하여 서버 부하를 최소화하고 최적화된 데이터 통신에 집중.
 
-| Course(과목) |
-| :--- | 
-|```id(PK,Long)``` : PK | 
-| ```semester(Varchar)``` : 수강학기|
-|```title(Varchar)``` : 과목명|
-|```professor(VarChar)``` : 교수명|
-|```credit(INT)``` : 이수 학점|
-|```isMajor(Boolean)``` : 전공 여부|
-|```isOnline(Boolean)``` : 비대면 여부|
-|```grade(Double)``` : 성적|
+### 1. Tech Stack
 
-| CourseTime(수업 시간) |
-| :--- | 
-|```id(PK,Long)``` : PK | 
-| ```course_id(BiGINT)``` : FK,해당 과목|
-|```room(Varchar)``` : 강의실|
-|```day_of_week(INT)``` : 요일|
-|```time_start(TIME)``` : 시작 시간|
-|```time_end(TIME)``` : 종료 시간|
+| 분류 | 기술 스택 |
+| :--- | :--- |
+| **Framework** | Spring Boot, Spring Data JPA |
+| **Language** | Java |
+| **Database** | MySQL |
+| **Architecture** | Layered Architecture, RESTful API |
 
+---
+
+### 2. Core Architecture & Features
+
+* **Entity-DTO 엄격한 분리:** 영속성 객체(Entity)와 데이터 전송 객체(DTO)를 철저히 분리. API 스펙 변경 시 DB 스키마 영향을 차단하고, 프론트엔드 렌더링에 필요한 연관 데이터만 추출하여 응답 페이로드 최적화.
+* **Soft Delete (논리적 삭제) 적용:** Hibernate `@SQLRestriction("is_deleted = false")`를 적용. 과목 데이터 삭제 시 물리적 삭제 대신 플래그 상태만 변경하여 데이터 보존 및 실수로 인한 데이터 노출 원천 차단.
+* **도메인 로직 캡슐화:** `Grade` Enum 클래스를 도입하여 성적 데이터(A+, B0 등)를 안전하게 관리. 단순 문자열이 아닌 도메인 객체로 캡슐화하여 데이터베이스 저장 시 무결성을 확보하고 서비스 레이어의 응집도 향상.
+* **클라이언트 위임(Offloading) 아키텍처:** 기존 서버에서 수행하던 학기별 총 평점(GPA) 및 이수 학점 계산 로직을 프론트엔드(Android)로 위임. 서버는 불필요한 집계 연산 및 트랜잭션 오버헤드를 줄이고, 순수 데이터 서빙 레이어로서의 성능 극대화.
+* **JPA 연관관계 최적화:** `Course`와 `CourseTime` 간 1:N 매핑. `CascadeType.ALL`, `orphanRemoval=true` 및 `FetchType.LAZY`(지연 로딩)를 적용하여 불필요한 쿼리 발생 최소화.
+
+---
+
+### 3. Database Schema
+
+| 테이블명 | 주요 데이터 및 역할 |
+| :--- | :--- |
+| `course` | 학기, 과목명, 교수, 학점, 부여된 성적 정보 저장. `is_deleted` 컬럼을 활용한 Soft Delete 적용. |
+| `course_time` | 과목의 요일, 시작 시간, 종료 시간 저장. `course` 테이블과 1:N 매핑. |
+| `schedule` | 캘린더에 렌더링할 개인 일정 정보(제목, 메모, 시작/종료 일시) 저장. |
+
+---
+
+### 4. API Specification
+
+| 도메인 | Method | URI | 기능 설명 |
+| :--- | :--- | :--- | :--- |
+| **과목** | `GET` | `/api/courses/{semester}` | 특정 학기의 활성화된 과목 목록 조회 |
+| | `POST` | `/api/courses` | 신규 과목 및 시간표 등록 |
+| | `PATCH` | `/api/courses/{id}` | 기존 과목 정보 및 시간대 부분 수정 |
+| | `DELETE` | `/api/courses/{id}` | 과목 논리적 삭제 |
+| **성적** | `PATCH` | `/api/courses/{id}/grade` | 특정 과목의 성적(Grade) 부여 및 데이터 갱신 |
+| **일정** | `GET` | `/api/schedules` | 전체 캘린더 개인 일정 목록 조회 |
+| | `POST` | `/api/schedules` | 신규 연속 일정 등록 |
+| | `PATCH` | `/api/schedules/{id}` | 기존 개인 일정 일시 및 내용 부분 수정 |
+| | `DELETE` | `/api/schedules/{id}` | 개인 일정 물리적 삭제 |
+
+---
+
+### 5. Troubleshooting
+
+* **안드로이드 실기기 - 로컬 서버 간 네트워크 통신 에러 해결**
+   * **상황:** 에뮬레이터에서는 서버 통신이 정상 작동했으나, 실제 스마트폰 앱 테스트 시 `ConnectException` 발생.
+   * **원인:** 에뮬레이터 전용 루프백 주소(`10.0.2.2`)와 실제 로컬 네트워크망 간의 통신 규약 차이 발생.
+   * **해결:** 안드로이드 Retrofit Base URL을 서버 PC가 할당받은 내부망 IP(`192.168.x.x`)로 바인딩하고, 방화벽 인바운드 규칙(8080 포트)을 개방하여 클라이언트-서버 간 로컬 네트워크 통신 구축.
