@@ -30,6 +30,11 @@ public class CourseCreateRequestDto {
     @NotNull(message = "온라인 여부를 입력해 주세요.")
     private Boolean isOnline;
 
+    @NotNull(message = "학점을 입력해 주세요.")
+    @Min(value = 1, message = "학점은 1~4 사이로 입력해 주세요.")
+    @Max(value = 4, message = "학점은 1~4 사이로 입력해 주세요.")
+    private Integer credit;
+
     // 없거나 빈 배열이면 시간 없는 과목(온라인 등). 원소 하나하나도 아래 TimeDto 규칙으로 검사한다.
     @Size(max = 20, message = "수업 시간은 20개까지 입력할 수 있습니다.")
     private List<@NotNull(message = "시간 정보가 올바르지 않습니다.") @Valid TimeDto> times;

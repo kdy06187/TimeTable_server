@@ -33,7 +33,7 @@ public class Course {
     @Column(length = 50)
     private String room;
 
-    private Integer credit = 3;
+    private Integer credit;
 
     @Column(nullable = false)
     private Boolean isMajor = false;
@@ -41,8 +41,9 @@ public class Course {
     @Column(nullable = false)
     private  Boolean isOnline = false;
 
+    // null이면 아직 성적을 입력하지 않은 과목(미입력)이다.
     @Enumerated(EnumType.STRING)
-    private Grade grade = Grade.A_PLUS;
+    private Grade grade;
 
     @Column(nullable = false)
     private Boolean isDeleted = false;
@@ -55,6 +56,7 @@ public class Course {
         this.title = dto.getTitle();
         this.professor = dto.getProfessor();
         this.room = dto.getRoom();
+        this.credit = dto.getCredit();
         this.isOnline = dto.getIsOnline();
         if(dto.getTimes() != null){
             for(CourseCreateRequestDto.TimeDto timeDto : dto.getTimes()){

@@ -2,6 +2,8 @@ package com.timetable.server.dto;
 
 import com.timetable.server.dto.CourseCreateRequestDto.TimeDto;
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -33,6 +35,10 @@ public class CourseUpdateRequestDto {
     private String room;
 
     private Boolean isOnline;
+
+    @Min(value = 1, message = "학점은 1~4 사이로 입력해 주세요.")
+    @Max(value = 4, message = "학점은 1~4 사이로 입력해 주세요.")
+    private Integer credit;
 
     // 보내면 기존 시간 전체를 이 목록으로 바꾼다.
     @Size(max = 20, message = "수업 시간은 20개까지 입력할 수 있습니다.")

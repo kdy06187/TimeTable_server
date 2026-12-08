@@ -42,6 +42,7 @@ public class CourseService {
         if(dto.getRoom() != null) course.setRoom(dto.getRoom());
         if(dto.getProfessor() != null) course.setProfessor(dto.getProfessor());
         if(dto.getIsOnline() != null)  course.setIsOnline(dto.getIsOnline());
+        if(dto.getCredit() != null) course.setCredit(dto.getCredit());
         if(dto.getTimes() != null){
             course.getCourseTimes().clear();
             for(TimeDto timedto : dto.getTimes()){
@@ -88,12 +89,21 @@ public class CourseService {
                 .orElseThrow(() -> new ApiException(ErrorCode.COURSE_NOT_FOUND));
     }
 
+    // 성적 값이 없으면(null) 미입력으로 저장한다. 입력했던 성적을 되돌릴 때도 이 경로다.
     private Grade toGrade(String letterGrade){
+        if (letterGrade == null) {
+            return null;
+        }
         try {
             return Grade.fromLetter(letterGrade);
         } catch (IllegalArgumentException unknownLetter) {
             throw new ApiException(ErrorCode.INVALID_REQUEST);
         }
+    }
+
+    // 예전 데이터에는 학점이 비어 있는 과목이 있을 수 있어 0학점으로 계산한다.
+    private static int creditOf(Course course){
+        return course.getCredit() == null ? 0 : course.getCredit();
     }
 
     private void calculateAndSaveSemesterSummary(String semester){
@@ -105,12 +115,14 @@ public class CourseService {
 
         for(Course c : courses){
             Grade grade = c.getGrade();
+            // 미입력(null) 과목은 평점·취득 학점 모두에서 뺀다.
             if (grade == null || grade == Grade.NON_PASS) continue;
 
-            totalEarnedCredits += c.getCredit();
+            int credit = creditOf(c);
+            totalEarnedCredits += credit;
             if(grade.isCountedInGpa()){
-                gpaCredits += c.getCredit();
-                totalScore += (grade.getScore() * c.getCredit());
+                gpaCredits += credit;
+                totalScore += (grade.getScore() * credit);
             }
         }
 

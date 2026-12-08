@@ -52,6 +52,7 @@ class CourseValidationTest {
               "professor": "홍길동",
               "room": "공학관 101",
               "isOnline": false,
+              "credit": 3,
               "times": [
                 { "dayOfWeek": 0, "timeStart": 1, "timeEnd": 2 }
               ]
@@ -102,99 +103,99 @@ class CourseValidationTest {
                 Arguments.of(
                         "학기가 누락되면 400",
                         """
-                        { "title": "자료구조", "isOnline": false }
+                        { "title": "자료구조", "isOnline": false, "credit": 3 }
                         """,
                         "학기를 입력해 주세요."
                 ),
                 Arguments.of(
                         "학기가 null이면 400",
                         """
-                        { "semester": null, "title": "자료구조", "isOnline": false }
+                        { "semester": null, "title": "자료구조", "isOnline": false, "credit": 3 }
                         """,
                         "학기를 입력해 주세요."
                 ),
                 Arguments.of(
                         "학기가 빈 문자열이면 400",
                         """
-                        { "semester": "", "title": "자료구조", "isOnline": false }
+                        { "semester": "", "title": "자료구조", "isOnline": false, "credit": 3 }
                         """,
                         "학기를 입력해 주세요."
                 ),
                 Arguments.of(
                         "학기가 공백만 있으면 400",
                         """
-                        { "semester": "   ", "title": "자료구조", "isOnline": false }
+                        { "semester": "   ", "title": "자료구조", "isOnline": false, "credit": 3 }
                         """,
                         "학기를 입력해 주세요."
                 ),
                 Arguments.of(
                         "학기가 탭과 줄바꿈만 있으면 400",
                         """
-                        { "semester": "\\t\\n ", "title": "자료구조", "isOnline": false }
+                        { "semester": "\\t\\n ", "title": "자료구조", "isOnline": false, "credit": 3 }
                         """,
                         "학기를 입력해 주세요."
                 ),
                 Arguments.of(
                         "학기가 21자이면 400",
-                        "{\"semester\":\"" + "가".repeat(21) + "\",\"title\":\"자료구조\",\"isOnline\":false}",
+                        "{\"semester\":\"" + "가".repeat(21) + "\",\"title\":\"자료구조\",\"isOnline\":false,\"credit\":3}",
                         "학기는 20자 이하로 입력해 주세요."
                 ),
                 Arguments.of(
                         "과목명이 누락되면 400",
                         """
-                        { "semester": "1학년 1학기", "isOnline": false }
+                        { "semester": "1학년 1학기", "isOnline": false, "credit": 3 }
                         """,
                         "과목명을 입력해 주세요."
                 ),
                 Arguments.of(
                         "과목명이 null이면 400",
                         """
-                        { "semester": "1학년 1학기", "title": null, "isOnline": false }
+                        { "semester": "1학년 1학기", "title": null, "isOnline": false, "credit": 3 }
                         """,
                         "과목명을 입력해 주세요."
                 ),
                 Arguments.of(
                         "과목명이 빈 문자열이면 400",
                         """
-                        { "semester": "1학년 1학기", "title": "", "isOnline": false }
+                        { "semester": "1학년 1학기", "title": "", "isOnline": false, "credit": 3 }
                         """,
                         "과목명을 입력해 주세요."
                 ),
                 Arguments.of(
                         "과목명이 공백만 있으면 400",
                         """
-                        { "semester": "1학년 1학기", "title": "   ", "isOnline": false }
+                        { "semester": "1학년 1학기", "title": "   ", "isOnline": false, "credit": 3 }
                         """,
                         "과목명을 입력해 주세요."
                 ),
                 Arguments.of(
                         "과목명이 101자이면 400",
-                        "{\"semester\":\"1학년 1학기\",\"title\":\"" + "가".repeat(101) + "\",\"isOnline\":false}",
+                        "{\"semester\":\"1학년 1학기\",\"title\":\"" + "가".repeat(101) + "\",\"isOnline\":false,\"credit\":3}",
                         "과목명은 100자 이하로 입력해 주세요."
                 ),
                 Arguments.of(
                         "교수명이 51자이면 400",
                         "{\"semester\":\"1학년 1학기\",\"title\":\"자료구조\",\"professor\":\""
-                                + "가".repeat(51) + "\",\"isOnline\":false}",
+                                + "가".repeat(51) + "\",\"isOnline\":false,\"credit\":3}",
                         "교수명은 50자 이하로 입력해 주세요."
                 ),
                 Arguments.of(
                         "강의실이 51자이면 400",
                         "{\"semester\":\"1학년 1학기\",\"title\":\"자료구조\",\"room\":\""
-                                + "가".repeat(51) + "\",\"isOnline\":false}",
+                                + "가".repeat(51) + "\",\"isOnline\":false,\"credit\":3}",
                         "강의실은 50자 이하로 입력해 주세요."
                 ),
                 Arguments.of(
                         "온라인 여부가 누락되면 400",
                         """
-                        { "semester": "1학년 1학기", "title": "자료구조" }
+                        { "semester": "1학년 1학기", "title": "자료구조", "credit": 3 }
                         """,
                         "온라인 여부를 입력해 주세요."
                 ),
                 Arguments.of(
                         "온라인 여부가 null이면 400",
                         """
-                        { "semester": "1학년 1학기", "title": "자료구조", "isOnline": null }
+                        { "semester": "1학년 1학기", "title": "자료구조", "isOnline": null, "credit": 3 }
                         """,
                         "온라인 여부를 입력해 주세요."
                 )
@@ -335,56 +336,56 @@ class CourseValidationTest {
         return Stream.of(
                 Arguments.of(
                         "학기 20자 경계값 통과",
-                        "{\"semester\":\"" + "가".repeat(20) + "\",\"title\":\"자료구조\",\"isOnline\":false}"
+                        "{\"semester\":\"" + "가".repeat(20) + "\",\"title\":\"자료구조\",\"isOnline\":false,\"credit\":3}"
                 ),
                 Arguments.of(
                         "과목명 100자 경계값 통과",
-                        "{\"semester\":\"1학년 1학기\",\"title\":\"" + "가".repeat(100) + "\",\"isOnline\":false}"
+                        "{\"semester\":\"1학년 1학기\",\"title\":\"" + "가".repeat(100) + "\",\"isOnline\":false,\"credit\":3}"
                 ),
                 Arguments.of(
                         "교수명 50자 경계값 통과",
                         "{\"semester\":\"1학년 1학기\",\"title\":\"자료구조\",\"professor\":\""
-                                + "가".repeat(50) + "\",\"isOnline\":false}"
+                                + "가".repeat(50) + "\",\"isOnline\":false,\"credit\":3}"
                 ),
                 Arguments.of(
                         "강의실 50자 경계값 통과",
                         "{\"semester\":\"1학년 1학기\",\"title\":\"자료구조\",\"room\":\""
-                                + "가".repeat(50) + "\",\"isOnline\":false}"
+                                + "가".repeat(50) + "\",\"isOnline\":false,\"credit\":3}"
                 ),
                 Arguments.of(
                         "교수명과 강의실 생략 통과",
                         """
-                        { "semester": "1학년 1학기", "title": "자료구조", "isOnline": true }
+                        { "semester": "1학년 1학기", "title": "자료구조", "isOnline": true, "credit": 3 }
                         """
                 ),
                 Arguments.of(
                         "전공 여부 생략 통과",
                         """
-                        { "semester": "1학년 1학기", "title": "자료구조", "isOnline": false }
+                        { "semester": "1학년 1학기", "title": "자료구조", "isOnline": false, "credit": 3 }
                         """
                 ),
                 Arguments.of(
                         "전공 여부 false 전달 통과",
                         """
-                        { "semester": "1학년 1학기", "title": "자료구조", "isOnline": false, "isMajor": false }
+                        { "semester": "1학년 1학기", "title": "자료구조", "isOnline": false, "credit": 3, "isMajor": false }
                         """
                 ),
                 Arguments.of(
                         "전공 여부 true 전달 통과",
                         """
-                        { "semester": "1학년 1학기", "title": "자료구조", "isOnline": false, "isMajor": true }
+                        { "semester": "1학년 1학기", "title": "자료구조", "isOnline": false, "credit": 3, "isMajor": true }
                         """
                 ),
                 Arguments.of(
                         "수업 시간 생략 통과",
                         """
-                        { "semester": "1학년 1학기", "title": "온라인강의", "isOnline": true }
+                        { "semester": "1학년 1학기", "title": "온라인강의", "isOnline": true, "credit": 3 }
                         """
                 ),
                 Arguments.of(
                         "수업 시간 null 통과",
                         """
-                        { "semester": "1학년 1학기", "title": "온라인강의", "isOnline": true, "times": null }
+                        { "semester": "1학년 1학기", "title": "온라인강의", "isOnline": true, "credit": 3, "times": null }
                         """
                 ),
                 Arguments.of(
@@ -790,7 +791,8 @@ class CourseValidationTest {
                 {
                   "semester": "",
                   "title": "",
-                  "isOnline": null
+                  "isOnline": null,
+                  "credit": 3
                 }
                 """;
 
@@ -883,7 +885,7 @@ class CourseValidationTest {
     }
 
     private static String createCourseWithTimesJson(String timesJsonArray) {
-        return "{\"semester\":\"1학년 1학기\",\"title\":\"자료구조\",\"isOnline\":false,\"times\":" + timesJsonArray + "}";
+        return "{\"semester\":\"1학년 1학기\",\"title\":\"자료구조\",\"isOnline\":false,\"credit\":3,\"times\":" + timesJsonArray + "}";
     }
 
     private static String repeatedTimesJson(int count) {

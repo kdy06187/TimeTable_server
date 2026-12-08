@@ -50,6 +50,7 @@ class CourseControllerTest {
               "professor": "홍길동",
               "room": "공학관 101",
               "isOnline": false,
+              "credit": 3,
               "times": [
                 { "dayOfWeek": 0, "timeStart": 1, "timeEnd": 2 }
               ]
@@ -226,6 +227,7 @@ class CourseControllerTest {
                   "semester": "1학년 1학기",
                   "title": "자료구조",
                   "isOnline": false,
+                  "credit": 3,
                   "times": [
                     { "dayOfWeek": "월", "timeStart": 1, "timeEnd": 2 }
                   ]

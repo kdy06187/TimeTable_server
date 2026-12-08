@@ -167,6 +167,7 @@ class CourseSoftDeleteIntegrationTest {
                   "professor": "홍길동",
                   "room": "공학관 101",
                   "isOnline": false,
+                  "credit": 3,
                   "times": [
                     { "dayOfWeek": 0, "timeStart": 1, "timeEnd": 2 }
                   ]
