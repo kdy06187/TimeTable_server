@@ -56,4 +56,37 @@
 * **안드로이드 실기기 - 로컬 서버 간 네트워크 통신 에러 해결**
    * **상황:** 에뮬레이터에서는 서버 통신이 정상 작동했으나, 실제 스마트폰 앱 테스트 시 `ConnectException` 발생.
    * **원인:** 에뮬레이터 전용 루프백 주소(`10.0.2.2`)와 실제 로컬 네트워크망 간의 통신 규약 차이 발생.
-   * **해결:** 안드로이드 Retrofit Base URL을 서버 PC가 할당받은 내부망 IP(`192.168.x.x`)로 바인딩하고, 방화벽 인바운드 규칙(8080 포트)을 개방하여 클라이언트-서버 간 로컬 네트워크 통신 구축.
+   * **해결:** 안드로이드 Retrofit Base URL을 서버 PC가 할당받은 내부망 IP(`192.168.x.x`)로 바인딩하고, 서버는 `SERVER_ADDRESS`를 그 사설 IP로 지정해 실행. Windows 방화벽 8080 인바운드 규칙은 **개인(사설) 네트워크 프로필 + 폰 IP만 허용**으로 제한(아래 6절).
+
+---
+
+### 6. 실행 방법 (환경 변수)
+
+> **비밀(비밀번호·키)은 파일에 쓰지 않는다.** 환경 변수로만 넘긴다. `.env`, `application-local*.properties`는 Git에서 제외되어 있다.
+
+| 환경 변수 | 필수 | 설명 |
+| :--- | :--- | :--- |
+| `DB_USERNAME` | 필수 | DB 전용 계정 이름 (root 사용 금지) |
+| `DB_PASSWORD` | 필수 | 위 계정의 비밀번호. 없으면 서버가 기동하지 않는다 |
+| `DB_URL` | 선택 | 기본값 `jdbc:mysql://localhost:3306/timetable?serverTimezone=Asia/Seoul` |
+| `SERVER_ADDRESS` | 선택 | 서버가 받을 주소. 기본값 `127.0.0.1`(이 PC만) |
+
+PowerShell 예시:
+
+```powershell
+$env:DB_USERNAME = "timetable_app"
+$env:DB_PASSWORD = "<직접 입력>"
+.\gradlew.bat bootRun
+```
+
+IntelliJ에서는 실행 구성(Run Configuration)의 Environment variables에 같은 이름으로 넣는다.
+
+**DB 전용 계정**: MySQL에 앱 전용 계정(예: `timetable_app`)을 만들고 `timetable` DB에만 `SELECT, INSERT, UPDATE, DELETE` 권한을 준다. 테이블 생성·변경(DDL)은 관리자 계정으로 직접 실행한다. 앱은 `ddl-auto=validate`로 테이블을 고치지 않고 검사만 한다.
+
+**서버 접근 범위**
+* 기본은 `127.0.0.1`(이 PC 자신)만 받는다. 에뮬레이터의 `10.0.2.2`는 PC의 `127.0.0.1`로 연결된다.
+* 실제 폰으로 쓸 때만 `SERVER_ADDRESS`를 PC 사설 IP(예: `192.168.x.x`)로 지정한다.
+* 이때 Windows 방화벽 8080 인바운드 규칙은 **개인(사설) 네트워크 프로필**에만, **원격 주소는 폰 IP만** 허용한다. 공용 네트워크에서는 열지 않는다.
+* MySQL(3306)은 외부에서 접속되지 않게 막아 둔다.
+
+**테스트**: `.\gradlew.bat test`는 `test` 프로필(H2 메모리 DB)로 돌아서 MySQL·환경 변수가 필요 없다.
