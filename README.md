@@ -37,17 +37,24 @@
 
 ### 4. API Specification
 
-| 도메인 | Method | URI | 기능 설명 |
-| :--- | :--- | :--- | :--- |
-| **과목** | `GET` | `/api/courses/{semester}` | 특정 학기의 활성화된 과목 목록 조회 |
-| | `POST` | `/api/courses` | 신규 과목 및 시간표 등록 |
-| | `PATCH` | `/api/courses/{id}` | 기존 과목 정보 및 시간대 부분 수정 |
-| | `DELETE` | `/api/courses/{id}` | 과목 논리적 삭제 |
-| **성적** | `PATCH` | `/api/courses/{id}/grade` | 특정 과목의 성적(Grade) 부여 및 데이터 갱신 |
-| **일정** | `GET` | `/api/schedules` | 전체 캘린더 개인 일정 목록 조회 |
-| | `POST` | `/api/schedules` | 신규 연속 일정 등록 |
-| | `PATCH` | `/api/schedules/{id}` | 기존 개인 일정 일시 및 내용 부분 수정 |
-| | `DELETE` | `/api/schedules/{id}` | 개인 일정 물리적 삭제 |
+자세한 요청·응답 규칙은 계약서 [`docs/api-contract.md`](docs/api-contract.md)(v1.1)가 기준이다. 이 표는 그 요약이다.
+
+| # | 도메인 | Method | URI | 기능 설명 | 성공 | 주요 오류 |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | **과목** | `POST` | `/api/courses` | 과목 추가. `credit` 필수(정수 1~4), `color` 선택. 성적은 받지 않음(새 과목은 미입력) | 201 + Course | 400 |
+| 2 | | `PATCH` | `/api/courses/{id}` | 과목 정보 수정. 모든 필드 선택, 보낸 필드만 반영(`semester`·`credit` 포함), `times`는 전체 교체 | 200 + Course | 400, 404 |
+| 3 | | `GET` | `/api/courses` | 삭제되지 않은 전체 과목 목록(학기 필터는 앱이 함) | 200 + Course[] | - |
+| 4 | | `DELETE` | `/api/courses/{id}` | 과목 소프트 삭제(삭제 표시만) | 204 | 404 |
+| 5 | **성적** | `PATCH` | `/api/courses/{id}/grade` | 성적·학점·전공 입력. `letterGrade`가 null이면 미입력 | 200 + Course | 400, 404 |
+| 6 | | `GET` | `/api/grades/summary?semester=` | 학기 평점·취득 학점(요청할 때 계산) | 200 + Summary | 400 |
+| 7 | **일정** | `POST` | `/api/schedules` | 일정 추가 | 201 + Schedule | 400 |
+| 8 | | `GET` | `/api/schedules` | 전체 일정 목록 | 200 + Schedule[] | - |
+| 9 | | `PATCH` | `/api/schedules/{id}` | 일정 수정(**전체 교체**, memo를 빼면 지워짐) | 200 + Schedule | 400, 404 |
+| 10 | | `DELETE` | `/api/schedules/{id}` | 일정 삭제(실제 삭제) | 204 | 404 |
+
+* `times[].timeEnd`는 **끝 교시가 아니라 교시 수**다. 끝 교시 = `timeStart + timeEnd − 1`.
+* 일정 시간은 응답에서 항상 `yyyy-MM-dd'T'HH:mm:ss`(초 포함)로 나간다.
+* 모든 오류는 `{ "code": "...", "message": "..." }` JSON이다. code: `VALIDATION_FAILED`·`INVALID_REQUEST`(400), `COURSE_NOT_FOUND`·`SCHEDULE_NOT_FOUND`·`NOT_FOUND`(404), `METHOD_NOT_ALLOWED`(405), `UNSUPPORTED_MEDIA_TYPE`(415), `INTERNAL_ERROR`(500).
 
 ---
 

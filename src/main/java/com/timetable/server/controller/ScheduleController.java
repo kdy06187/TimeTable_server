@@ -1,9 +1,7 @@
 package com.timetable.server.controller;
 
-import com.timetable.server.dto.CourseResponseDto;
 import com.timetable.server.dto.ScheduleCreateRequestDto;
 import com.timetable.server.dto.ScheduleResponseDto;
-import com.timetable.server.entity.Schedule;
 import com.timetable.server.service.ScheduleService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -17,32 +15,25 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ScheduleController {
     private final ScheduleService service;
+
     @PostMapping
     public ResponseEntity<ScheduleResponseDto> createSchedule(@RequestBody ScheduleCreateRequestDto dto){
-        //service에서 생성한 엔티티
-        Schedule schedule = service.createSchedule(dto);
-        //responsedto로 변환
-        ScheduleResponseDto responseDto = new ScheduleResponseDto(schedule);
-        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createSchedule(dto));
     }
 
     @GetMapping
     public ResponseEntity<List<ScheduleResponseDto>> getAllSchedules(){
-        List<ScheduleResponseDto> response = service.getAllSchedules();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(service.getAllSchedules());
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<String> updateSchedule(@PathVariable Long id, @RequestBody ScheduleCreateRequestDto dto){
-        Schedule schedule = service.updateSchedule(id,dto);
-
-        return ResponseEntity.ok("일정 갱신 완료");
+    public ResponseEntity<ScheduleResponseDto> updateSchedule(@PathVariable Long id, @RequestBody ScheduleCreateRequestDto dto){
+        return ResponseEntity.ok(service.updateSchedule(id, dto));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteSchedule(@PathVariable Long id){
+    public ResponseEntity<Void> deleteSchedule(@PathVariable Long id){
         service.deleteSchedule(id);
-        return ResponseEntity.ok("일정 삭제 완료");
+        return ResponseEntity.noContent().build();
     }
-
 }

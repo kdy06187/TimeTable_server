@@ -3,7 +3,6 @@ package com.timetable.server.controller;
 import com.timetable.server.dto.CourseCreateRequestDto;
 import com.timetable.server.dto.CourseGradeUpdateRequestDto;
 import com.timetable.server.dto.CourseResponseDto;
-import com.timetable.server.entity.Course;
 import com.timetable.server.service.CourseService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -20,39 +19,29 @@ public class CourseController {
 
     @PostMapping
     public ResponseEntity<CourseResponseDto> createCourse(@RequestBody CourseCreateRequestDto requestDto){
-        Course savedCourse = courseService.createCourse(requestDto);
-        CourseResponseDto responseDto = new CourseResponseDto(savedCourse);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
+        return ResponseEntity.status(HttpStatus.CREATED).body(courseService.createCourse(requestDto));
     }
+
     @PatchMapping("/{id}")
-    public ResponseEntity<CourseResponseDto> updateCourse(@PathVariable Long id,@RequestBody CourseCreateRequestDto requestDto){
-        Course updatedCourse = courseService.updateCourse(id,requestDto);
-        CourseResponseDto responseDto = new CourseResponseDto(updatedCourse);
-
-        return ResponseEntity.status(HttpStatus.CREATED).body(responseDto);
+    public ResponseEntity<CourseResponseDto> updateCourse(@PathVariable Long id, @RequestBody CourseCreateRequestDto requestDto){
+        return ResponseEntity.ok(courseService.updateCourse(id, requestDto));
     }
+
     @GetMapping
     public ResponseEntity<List<CourseResponseDto>> getAllCourses(){
-        List<CourseResponseDto> response = courseService.getAllCourses();
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(courseService.getAllCourses());
     }
-    @GetMapping("/{semester}")
-    public ResponseEntity<List<CourseResponseDto>> getCourses(@PathVariable String semester){
-        List<CourseResponseDto> response = courseService.getCourseBySemester(semester);
 
-        return ResponseEntity.ok(response);
-    }
     @DeleteMapping("/{id}")
-    public ResponseEntity<String> deleteCourse(@PathVariable Long id){
+    public ResponseEntity<Void> deleteCourse(@PathVariable Long id){
         courseService.deleteCourse(id);
-        return ResponseEntity.ok("과목 삭제 완료");
+        return ResponseEntity.noContent().build();
     }
+
     @PatchMapping("/{id}/grade")
-    public ResponseEntity<String> updateCourseGrade(
+    public ResponseEntity<CourseResponseDto> updateCourseGrade(
             @PathVariable Long id,
             @RequestBody CourseGradeUpdateRequestDto requestDto){
-        courseService.updateGrade(id,requestDto);
-        return ResponseEntity.ok("성적 갱신 완료");
+        return ResponseEntity.ok(courseService.updateGrade(id, requestDto));
     }
 }

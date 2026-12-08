@@ -1,16 +1,16 @@
 package com.timetable.server.service;
 
-import com.timetable.server.dto.CourseResponseDto;
 import com.timetable.server.dto.ScheduleCreateRequestDto;
 import com.timetable.server.dto.ScheduleResponseDto;
 import com.timetable.server.entity.Schedule;
+import com.timetable.server.exception.ApiException;
+import com.timetable.server.exception.ErrorCode;
 import com.timetable.server.repository.ScheduleRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -18,35 +18,33 @@ public class ScheduleService {
     private final ScheduleRepository repository;
 
     @Transactional
-    public Schedule createSchedule(ScheduleCreateRequestDto dto){
-        //dto를 entity로 변경
-        Schedule newSchedule = dto.toEntity();
-        //repository에 저장
-        Schedule savedSchedule = repository.save(newSchedule);
-        //리턴
-        return savedSchedule;
+    public ScheduleResponseDto createSchedule(ScheduleCreateRequestDto dto){
+        Schedule savedSchedule = repository.save(dto.toEntity());
+        return new ScheduleResponseDto(savedSchedule);
     }
+
     @Transactional(readOnly = true)
     public List<ScheduleResponseDto> getAllSchedules(){
-        List<Schedule> schedules = repository.findAll();
-
-        return schedules.stream()
+        return repository.findAll().stream()
                 .map(ScheduleResponseDto::new)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     @Transactional
-    public Schedule updateSchedule(Long id, ScheduleCreateRequestDto dto){
-        // id로 기존 Schedule 가져오기
-        Schedule schedule = repository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("존재하지 않는 과목입니다."));
-        // dto의 값을 Entity에 저장
+    public ScheduleResponseDto updateSchedule(Long id, ScheduleCreateRequestDto dto){
+        Schedule schedule = loadSchedule(id);
         schedule.setSchedule(dto);
-        return schedule;
+        return new ScheduleResponseDto(schedule);
     }
 
     @Transactional
     public void deleteSchedule(Long id){
-        repository.deleteById(id);
+        repository.delete(loadSchedule(id));
+    }
+
+    // 한 건 조회는 이 메서드 한 곳에서만 한다.
+    private Schedule loadSchedule(Long id){
+        return repository.findById(id)
+                .orElseThrow(() -> new ApiException(ErrorCode.SCHEDULE_NOT_FOUND));
     }
 }
