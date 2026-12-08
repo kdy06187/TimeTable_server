@@ -1,7 +1,6 @@
 package com.timetable.server.controller;
 
 import com.timetable.server.dto.SemesterGradeSummaryResponseDto;
-import com.timetable.server.entity.SemesterGradeSummary;
 import com.timetable.server.service.GradeService;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -78,8 +77,8 @@ class GradeSummaryValidationTest {
             String caseName,
             String semester
     ) throws Exception {
-        SemesterGradeSummaryResponseDto response = summaryResponse(semester, 4.0, 15);
-        given(gradeService.getSemesterSummary(semester))
+        SemesterGradeSummaryResponseDto response = summaryResponse(semester, 4.0, 15.0);
+        given(gradeService.summary(semester))
                 .willReturn(response);
 
         mockMvc.perform(get("/api/grades/summary").param("semester", semester))
@@ -97,8 +96,8 @@ class GradeSummaryValidationTest {
 
     @Test
     void getSemesterSummary_withValidSemester_returns200() throws Exception {
-        SemesterGradeSummaryResponseDto response = summaryResponse("1학년 1학기", 4.5, 3);
-        given(gradeService.getSemesterSummary("1학년 1학기"))
+        SemesterGradeSummaryResponseDto response = summaryResponse("1학년 1학기", 4.5, 3.0);
+        given(gradeService.summary("1학년 1학기"))
                 .willReturn(response);
 
         mockMvc.perform(get("/api/grades/summary").param("semester", "1학년 1학기"))
@@ -106,7 +105,7 @@ class GradeSummaryValidationTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.semester").value("1학년 1학기"))
                 .andExpect(jsonPath("$.totalGpa").value(4.5))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(3));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(3.0));
     }
 
     private ResultActions expectError(
@@ -123,10 +122,7 @@ class GradeSummaryValidationTest {
                 .andExpect(jsonPath("$.*", hasSize(2)));
     }
 
-    private SemesterGradeSummaryResponseDto summaryResponse(String semester, double gpa, int earnedCredits) {
-        SemesterGradeSummary summary = new SemesterGradeSummary(semester);
-        summary.setTotalGpa(gpa);
-        summary.setTotalEarnedCredits(earnedCredits);
-        return new SemesterGradeSummaryResponseDto(summary);
+    private SemesterGradeSummaryResponseDto summaryResponse(String semester, double gpa, double earnedCredits) {
+        return new SemesterGradeSummaryResponseDto(semester, gpa, earnedCredits);
     }
 }

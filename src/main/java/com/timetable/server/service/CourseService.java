@@ -8,11 +8,9 @@ import com.timetable.server.dto.CourseUpdateRequestDto;
 import com.timetable.server.entity.Course;
 import com.timetable.server.entity.CourseTime;
 import com.timetable.server.entity.Grade;
-import com.timetable.server.entity.SemesterGradeSummary;
 import com.timetable.server.exception.ApiException;
 import com.timetable.server.exception.ErrorCode;
 import com.timetable.server.repository.CourseRepository;
-import com.timetable.server.repository.SemesterGradeSummaryRepository;
 import org.springframework.transaction.annotation.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -23,14 +21,10 @@ import java.util.List;
 @RequiredArgsConstructor
 public class CourseService {
     private final CourseRepository courseRepository;
-    private final SemesterGradeSummaryRepository semesterGradeSummaryRepository;
 
     @Transactional
     public CourseResponseDto createCourse(CourseCreateRequestDto dto){
         Course saveCourse = courseRepository.save(new Course(dto));
-
-        calculateAndSaveSemesterSummary(saveCourse.getSemester());
-
         return new CourseResponseDto(saveCourse);
     }
 
@@ -66,8 +60,6 @@ public class CourseService {
         Course course = loadCourse(id);
         // 실제로 지우지 않고 표시만 한다. 트랜잭션이 끝날 때 UPDATE가 나간다.
         course.setIsDeleted(true);
-
-        calculateAndSaveSemesterSummary(course.getSemester());
     }
 
     @Transactional
@@ -78,8 +70,6 @@ public class CourseService {
         course.setGrade(grade);
         course.setCredit(requestDto.getCredit());
         course.setIsMajor(requestDto.getIsMajor());
-
-        calculateAndSaveSemesterSummary(course.getSemester());
         return new CourseResponseDto(course);
     }
 
@@ -99,41 +89,5 @@ public class CourseService {
         } catch (IllegalArgumentException unknownLetter) {
             throw new ApiException(ErrorCode.INVALID_REQUEST);
         }
-    }
-
-    // 예전 데이터에는 학점이 비어 있는 과목이 있을 수 있어 0학점으로 계산한다.
-    private static int creditOf(Course course){
-        return course.getCredit() == null ? 0 : course.getCredit();
-    }
-
-    private void calculateAndSaveSemesterSummary(String semester){
-        List<Course> courses = courseRepository.findBySemesterAndIsDeletedFalse(semester);
-
-        double totalScore = 0.0;
-        int gpaCredits = 0;
-        int totalEarnedCredits = 0;
-
-        for(Course c : courses){
-            Grade grade = c.getGrade();
-            // 미입력(null) 과목은 평점·취득 학점 모두에서 뺀다.
-            if (grade == null || grade == Grade.NON_PASS) continue;
-
-            int credit = creditOf(c);
-            totalEarnedCredits += credit;
-            if(grade.isCountedInGpa()){
-                gpaCredits += credit;
-                totalScore += (grade.getScore() * credit);
-            }
-        }
-
-        double semesterGpa = (gpaCredits == 0) ? 0.0 : (totalScore/gpaCredits);
-        semesterGpa = Math.round(semesterGpa * 100.0)/100.0;
-
-        SemesterGradeSummary summary = semesterGradeSummaryRepository.findBySemester(semester)
-                .orElse(new SemesterGradeSummary(semester));
-        summary.setTotalGpa(semesterGpa);
-        summary.setTotalEarnedCredits(totalEarnedCredits);
-
-        semesterGradeSummaryRepository.save(summary);
     }
 }

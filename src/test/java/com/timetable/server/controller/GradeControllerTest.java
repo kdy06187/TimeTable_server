@@ -1,7 +1,6 @@
 package com.timetable.server.controller;
 
 import com.timetable.server.dto.SemesterGradeSummaryResponseDto;
-import com.timetable.server.entity.SemesterGradeSummary;
 import com.timetable.server.service.GradeService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,28 +36,30 @@ class GradeControllerTest {
 
     @Test
     void getSemesterSummary_returns200AndSummaryBody() throws Exception {
-        given(gradeService.getSemesterSummary("1학년 1학기"))
-                .willReturn(summaryResponse("1학년 1학기", 4.5, 3));
+        SemesterGradeSummaryResponseDto response = summaryResponse("1학년 1학기", 4.5, 3.0);
+        given(gradeService.summary("1학년 1학기"))
+                .willReturn(response);
 
         mockMvc.perform(get("/api/grades/summary").param("semester", "1학년 1학기"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.semester").value("1학년 1학기"))
                 .andExpect(jsonPath("$.totalGpa").value(4.5))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(3));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(3.0));
     }
 
     @Test
     void getSemesterSummary_whenNoCoursesInSemester_returns200WithZeroValues() throws Exception {
-        given(gradeService.getSemesterSummary("4학년 2학기"))
-                .willReturn(summaryResponse("4학년 2학기", 0.0, 0));
+        SemesterGradeSummaryResponseDto response = summaryResponse("4학년 2학기", 0.0, 0.0);
+        given(gradeService.summary("4학년 2학기"))
+                .willReturn(response);
 
         mockMvc.perform(get("/api/grades/summary").param("semester", "4학년 2학기"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.semester").value("4학년 2학기"))
                 .andExpect(jsonPath("$.totalGpa").value(0.0))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(0));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(0.0));
     }
 
     @Test
@@ -73,7 +74,7 @@ class GradeControllerTest {
 
     @Test
     void getSemesterSummary_whenServiceThrowsRuntimeException_returns500WithoutInternalDetails() throws Exception {
-        given(gradeService.getSemesterSummary("1학년 1학기"))
+        given(gradeService.summary("1학년 1학기"))
                 .willThrow(new RuntimeException("SQL failure: SELECT * FROM semester_grade_summary"));
 
         MvcResult result = expectError(
@@ -128,10 +129,7 @@ class GradeControllerTest {
                 .andExpect(jsonPath("$.*", hasSize(2)));
     }
 
-    private SemesterGradeSummaryResponseDto summaryResponse(String semester, double gpa, int earnedCredits) {
-        SemesterGradeSummary summary = new SemesterGradeSummary(semester);
-        summary.setTotalGpa(gpa);
-        summary.setTotalEarnedCredits(earnedCredits);
-        return new SemesterGradeSummaryResponseDto(summary);
+    private SemesterGradeSummaryResponseDto summaryResponse(String semester, double gpa, double earnedCredits) {
+        return new SemesterGradeSummaryResponseDto(semester, gpa, earnedCredits);
     }
 }

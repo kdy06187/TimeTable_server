@@ -87,7 +87,7 @@ class UngradedCourseIntegrationTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.semester").value(semester))
                 .andExpect(jsonPath("$.totalGpa").value(4.5))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(3));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(3.0));
     }
 
     @Test
@@ -100,7 +100,7 @@ class UngradedCourseIntegrationTest {
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
                 .andExpect(jsonPath("$.semester").value(semester))
                 .andExpect(jsonPath("$.totalGpa").value(0.0))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(0));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(0.0));
     }
 
     @Test
@@ -111,7 +111,7 @@ class UngradedCourseIntegrationTest {
         mockMvc.perform(get("/api/grades/summary").param("semester", semester))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalGpa").value(0.0))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(0));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(0.0));
 
         mockMvc.perform(patch("/api/courses/{id}/grade", firstCourseId)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -124,14 +124,14 @@ class UngradedCourseIntegrationTest {
         mockMvc.perform(get("/api/grades/summary").param("semester", semester))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalGpa").value(3.5))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(3));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(3.0));
 
         Long secondCourseId = createCourse(semester, "알고리즘", 3);
 
         mockMvc.perform(get("/api/grades/summary").param("semester", semester))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalGpa").value(3.5))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(3));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(3.0));
 
         mockMvc.perform(patch("/api/courses/{id}/grade", secondCourseId)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -144,7 +144,7 @@ class UngradedCourseIntegrationTest {
         mockMvc.perform(get("/api/grades/summary").param("semester", semester))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalGpa").value(4.0))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(6));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(6.0));
     }
 
     @Test
@@ -163,7 +163,7 @@ class UngradedCourseIntegrationTest {
         mockMvc.perform(get("/api/grades/summary").param("semester", semester))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalGpa").value(3.75))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(6));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(6.0));
 
         mockMvc.perform(patch("/api/courses/{id}/grade", secondCourseId)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -177,7 +177,7 @@ class UngradedCourseIntegrationTest {
         mockMvc.perform(get("/api/grades/summary").param("semester", semester))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalGpa").value(4.5))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(3));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(3.0));
 
         mockMvc.perform(patch("/api/courses/{id}/grade", firstCourseId)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -191,7 +191,7 @@ class UngradedCourseIntegrationTest {
         mockMvc.perform(get("/api/grades/summary").param("semester", semester))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalGpa").value(0.0))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(0));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(0.0));
 
         mockMvc.perform(get("/api/courses"))
                 .andExpect(status().isOk())
@@ -216,7 +216,7 @@ class UngradedCourseIntegrationTest {
         mockMvc.perform(get("/api/grades/summary").param("semester", semester))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalGpa").value(3.25))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(6));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(6.0));
 
         mockMvc.perform(patch("/api/courses/{id}/grade", secondCourseId)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -230,7 +230,7 @@ class UngradedCourseIntegrationTest {
         mockMvc.perform(get("/api/grades/summary").param("semester", semester))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalGpa").value(4.5))
-                .andExpect(jsonPath("$.totalEarnedCredits").value(3));
+                .andExpect(jsonPath("$.totalEarnedCredits").value(3.0));
 
         Course reverted = courseRepository.findByIdAndIsDeletedFalse(secondCourseId).orElseThrow();
         assertThat(reverted.getGrade()).isNull();

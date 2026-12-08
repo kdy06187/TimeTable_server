@@ -25,6 +25,6 @@ public class GradeController {
             @NotBlank(message = "학기를 입력해 주세요.")
             @Size(max = 20, message = "학기는 20자 이하로 입력해 주세요.")
             String semester){
-        return ResponseEntity.ok(gradeService.getSemesterSummary(semester));
+        return ResponseEntity.ok(gradeService.summary(semester));
     }
 }
