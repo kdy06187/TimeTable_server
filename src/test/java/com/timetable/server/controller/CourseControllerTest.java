@@ -3,6 +3,7 @@ package com.timetable.server.controller;
 import com.timetable.server.dto.CourseCreateRequestDto;
 import com.timetable.server.dto.CourseGradeUpdateRequestDto;
 import com.timetable.server.dto.CourseResponseDto;
+import com.timetable.server.dto.CourseUpdateRequestDto;
 import com.timetable.server.entity.Course;
 import com.timetable.server.entity.CourseTime;
 import com.timetable.server.entity.Grade;
@@ -114,7 +115,7 @@ class CourseControllerTest {
     @Test
     void updateCourse_returns200AndUpdatedCourseBody() throws Exception {
         CourseResponseDto response = sampleCourseResponse(1L, "알고리즘", "A+");
-        given(courseService.updateCourse(eq(1L), any(CourseCreateRequestDto.class)))
+        given(courseService.updateCourse(eq(1L), any(CourseUpdateRequestDto.class)))
                 .willReturn(response);
 
         mockMvc.perform(patch("/api/courses/1")
@@ -152,7 +153,7 @@ class CourseControllerTest {
 
     @Test
     void updateCourse_whenCourseNotFound_returns404WithCourseNotFoundError() throws Exception {
-        given(courseService.updateCourse(eq(999L), any(CourseCreateRequestDto.class)))
+        given(courseService.updateCourse(eq(999L), any(CourseUpdateRequestDto.class)))
                 .willThrow(new ApiException(ErrorCode.COURSE_NOT_FOUND));
 
         expectError(

@@ -3,7 +3,9 @@ package com.timetable.server.controller;
 import com.timetable.server.dto.CourseCreateRequestDto;
 import com.timetable.server.dto.CourseGradeUpdateRequestDto;
 import com.timetable.server.dto.CourseResponseDto;
+import com.timetable.server.dto.CourseUpdateRequestDto;
 import com.timetable.server.service.CourseService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,12 +20,12 @@ public class CourseController {
     private final CourseService courseService;
 
     @PostMapping
-    public ResponseEntity<CourseResponseDto> createCourse(@RequestBody CourseCreateRequestDto requestDto){
+    public ResponseEntity<CourseResponseDto> createCourse(@Valid @RequestBody CourseCreateRequestDto requestDto){
         return ResponseEntity.status(HttpStatus.CREATED).body(courseService.createCourse(requestDto));
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<CourseResponseDto> updateCourse(@PathVariable Long id, @RequestBody CourseCreateRequestDto requestDto){
+    public ResponseEntity<CourseResponseDto> updateCourse(@PathVariable Long id, @Valid @RequestBody CourseUpdateRequestDto requestDto){
         return ResponseEntity.ok(courseService.updateCourse(id, requestDto));
     }
 
@@ -41,7 +43,7 @@ public class CourseController {
     @PatchMapping("/{id}/grade")
     public ResponseEntity<CourseResponseDto> updateCourseGrade(
             @PathVariable Long id,
-            @RequestBody CourseGradeUpdateRequestDto requestDto){
+            @Valid @RequestBody CourseGradeUpdateRequestDto requestDto){
         return ResponseEntity.ok(courseService.updateGrade(id, requestDto));
     }
 }

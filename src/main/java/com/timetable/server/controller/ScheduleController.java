@@ -3,6 +3,7 @@ package com.timetable.server.controller;
 import com.timetable.server.dto.ScheduleCreateRequestDto;
 import com.timetable.server.dto.ScheduleResponseDto;
 import com.timetable.server.service.ScheduleService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -17,7 +18,7 @@ public class ScheduleController {
     private final ScheduleService service;
 
     @PostMapping
-    public ResponseEntity<ScheduleResponseDto> createSchedule(@RequestBody ScheduleCreateRequestDto dto){
+    public ResponseEntity<ScheduleResponseDto> createSchedule(@Valid @RequestBody ScheduleCreateRequestDto dto){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createSchedule(dto));
     }
 
@@ -27,7 +28,7 @@ public class ScheduleController {
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<ScheduleResponseDto> updateSchedule(@PathVariable Long id, @RequestBody ScheduleCreateRequestDto dto){
+    public ResponseEntity<ScheduleResponseDto> updateSchedule(@PathVariable Long id, @Valid @RequestBody ScheduleCreateRequestDto dto){
         return ResponseEntity.ok(service.updateSchedule(id, dto));
     }
 

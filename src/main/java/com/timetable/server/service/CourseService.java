@@ -4,6 +4,7 @@ import com.timetable.server.dto.CourseCreateRequestDto;
 import com.timetable.server.dto.CourseCreateRequestDto.TimeDto;
 import com.timetable.server.dto.CourseGradeUpdateRequestDto;
 import com.timetable.server.dto.CourseResponseDto;
+import com.timetable.server.dto.CourseUpdateRequestDto;
 import com.timetable.server.entity.Course;
 import com.timetable.server.entity.CourseTime;
 import com.timetable.server.entity.Grade;
@@ -34,8 +35,9 @@ public class CourseService {
     }
 
     @Transactional
-    public CourseResponseDto updateCourse(Long id, CourseCreateRequestDto dto){
+    public CourseResponseDto updateCourse(Long id, CourseUpdateRequestDto dto){
         Course course = loadCourse(id);
+        if(dto.getSemester() != null) course.setSemester(dto.getSemester());
         if(dto.getTitle() != null) course.setTitle(dto.getTitle());
         if(dto.getRoom() != null) course.setRoom(dto.getRoom());
         if(dto.getProfessor() != null) course.setProfessor(dto.getProfessor());
