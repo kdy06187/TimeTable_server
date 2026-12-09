@@ -78,15 +78,20 @@
 | `DB_URL` | 선택 | 기본값 `jdbc:mysql://localhost:3306/timetable?serverTimezone=Asia/Seoul` |
 | `SERVER_ADDRESS` | 선택 | 서버가 받을 주소. 기본값 `127.0.0.1`(이 PC만) |
 
-PowerShell 예시:
+**권장: IntelliJ 실행 구성**. Run Configuration의 Environment variables에 위 이름으로 넣는다.
+
+PowerShell 예시 (비밀번호는 명령줄에 직접 쓰지 않는다):
 
 ```powershell
 $env:DB_USERNAME = "timetable_app"
-$env:DB_PASSWORD = "<직접 입력>"
+$env:DB_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host -AsSecureString "DB 비밀번호")).Password
 .\gradlew.bat bootRun
 ```
 
-IntelliJ에서는 실행 구성(Run Configuration)의 Environment variables에 같은 이름으로 넣는다.
+* `$env:DB_PASSWORD = "실제값"`처럼 명령줄에 직접 쓰면 PowerShell 기록 파일(`ConsoleHost_history.txt`)에 평문으로 남는다. 위 방법은 입력 창에서 받으므로 기록에 남지 않는다.
+* 환경 변수는 그 PowerShell 창에서만 유효하다. 창을 닫으면 사라진다.
+
+**로그 공유 주의**: 서버 오류(500) 로그에는 예외 원문·스택(테이블·열 이름 등 내부 정보)이 남을 수 있다. 로그를 다른 사람에게 보여 줄 때는 확인하고 공유한다.
 
 **DB 전용 계정**: MySQL에 앱 전용 계정(예: `timetable_app`)을 만들고 `timetable` DB에만 `SELECT, INSERT, UPDATE, DELETE` 권한을 준다. 테이블 생성·변경(DDL)은 관리자 계정으로 직접 실행한다. 앱은 `ddl-auto=validate`로 테이블을 고치지 않고 검사만 한다.
 

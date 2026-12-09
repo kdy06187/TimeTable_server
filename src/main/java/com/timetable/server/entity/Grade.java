@@ -32,6 +32,6 @@ public enum Grade {
                 return grade;
             }
         }
-        throw new IllegalArgumentException("잘못된 성적 데이터입니다."+letter);
+        throw new IllegalArgumentException("잘못된 성적 데이터입니다.");
     }
 }

@@ -308,8 +308,8 @@ class CourseValidationTest {
                         "수업이 10교시를 넘을 수 없습니다."
                 ),
                 Arguments.of(
-                        "1교시 시작 11교시 수업(끝 11교시)이면 400",
-                        createCourseWithTimesJson("[{\"dayOfWeek\":0,\"timeStart\":1,\"timeEnd\":11}]"),
+                        "2교시 시작 10교시 수업(끝 11교시)이면 400",
+                        createCourseWithTimesJson("[{\"dayOfWeek\":0,\"timeStart\":2,\"timeEnd\":10}]"),
                         "수업이 10교시를 넘을 수 없습니다."
                 )
         );

@@ -54,6 +54,7 @@ public class CourseCreateRequestDto {
         // 끝 교시가 아니라 연속으로 듣는 교시의 개수다.
         @NotNull(message = "교시 수는 1 이상이어야 합니다.")
         @Min(value = 1, message = "교시 수는 1 이상이어야 합니다.")
+        @Max(value = 10, message = "교시 수는 1~10 사이여야 합니다.")
         private Integer timeEnd;
 
         @AssertTrue(message = "수업이 10교시를 넘을 수 없습니다.")
@@ -67,7 +68,8 @@ public class CourseCreateRequestDto {
         if (timeStart == null || periodCount == null) {
             return true;
         }
-        int lastPeriod = timeStart + periodCount - 1;
+        // int로 더하면 아주 큰 값에서 넘쳐 음수가 되어 검사를 통과할 수 있어 long으로 계산한다.
+        long lastPeriod = (long) timeStart + periodCount - 1;
         return lastPeriod <= 10;
     }
 }
