@@ -40,3 +40,8 @@ out/
 .env
 *.env
 application-local*.properties
+
+### Internal docs (not public) ###
+analysis/
+docs/
+reviews/
