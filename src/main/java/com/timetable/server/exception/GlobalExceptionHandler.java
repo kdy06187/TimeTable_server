@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Objects;
 
 import lombok.extern.slf4j.Slf4j;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.springframework.context.MessageSourceResolvable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -56,8 +57,12 @@ public class GlobalExceptionHandler {
         return respond(ErrorCode.INVALID_REQUEST);
     }
 
-    // JSON 문법 오류·타입 불일치(본문), 경로 변수·쿼리 타입 오류
-    @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
+    // JSON 문법 오류·타입 불일치(본문), 경로 변수·쿼리 타입 오류, UTF-8이 아닌 쿼리
+    @ExceptionHandler({
+            HttpMessageNotReadableException.class,
+            MethodArgumentTypeMismatchException.class,
+            InvalidParameterException.class
+    })
     public ResponseEntity<ErrorResponse> handleMalformedRequest(Exception ex) {
         return respond(ErrorCode.INVALID_REQUEST);
     }

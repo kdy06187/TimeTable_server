@@ -8,7 +8,7 @@
 
 | 분류 | 기술 스택 | 비고 |
 | :--- | :--- | :--- |
-| **Framework** | Spring Boot 4.0.10, Spring Data JPA, Spring WebMVC, Bean Validation | 요청 검증(`@Valid`) 및 전역 예외 처리 |
+| **Framework** | Spring Boot 4.1.4, Spring Data JPA, Spring WebMVC, Bean Validation | 요청 검증(`@Valid`) 및 전역 예외 처리 |
 | **Language** | Java 21 | Gradle Toolchain Java 21 |
 | **Database** | MySQL (운영), H2 (테스트) | `ddl-auto=validate`, 테스트는 메모리 DB 사용 |
 | **Architecture** | Layered Architecture, RESTful API | Controller → Service → Repository |
@@ -110,7 +110,7 @@ $env:DB_PASSWORD = [System.Net.NetworkCredential]::new("", (Read-Host -AsSecureS
 
 ```text
 timetable-server/
-├─ build.gradle                              # Spring Boot 4.0.10, Java 21, JPA/Validation/MySQL/H2 의존성
+├─ build.gradle                              # Spring Boot 4.1.4, Java 21, JPA/Validation/MySQL/H2 의존성
 └─ src/
    ├─ main/
    │  ├─ java/com/timetable/server/
